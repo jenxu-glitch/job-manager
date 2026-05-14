@@ -1,0 +1,2201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>求职申请管理看板</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #f2f4f7;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --text: #121826;
+  --sub: #596579;
+  --line: #e6eaf0;
+  --brand: #365fce;
+  --brand-soft: #eaf0ff;
+  --brand-hover: #2d4fb5;
+  --success: #1f9d68;
+  --success-soft: #e6f8ef;
+  --warning: #d98322;
+  --warning-soft: #fff4e7;
+  --danger: #d84a4a;
+  --danger-soft: #fef2f2;
+  --info: #5b7fdb;
+  --info-soft: #eef3ff;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+
+  --shadow-sm: 0 2px 8px rgba(18,24,38,.05);
+  --shadow-md: 0 8px 22px rgba(18,24,38,.06);
+  --shadow-lg: 0 14px 36px rgba(18,24,38,.1);
+
+  --font-xs: 11px;
+  --font-sm: 12px;
+  --font-md: 14px;
+  --font-lg: 15px;
+  --font-xl: 17px;
+  --font-xxl: 19px;
+  --font-hero: 22px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #e8ecf2;
+  color: var(--text);
+  font-family: "SF Pro Text", "PingFang SC", "Microsoft Yahei", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================
+   LAYOUT: Phone Mockup
+   ============================================================ */
+.stage {
+  width: min(100vw, 1200px);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.phone-shell {
+  position: relative;
+  width: min(410px, calc(100vw - 40px), calc((100vh - 40px) * 0.462));
+  aspect-ratio: 390 / 844;
+  height: auto;
+  border-radius: 44px;
+  background: #fff;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,.08);
+  will-change: transform;
+  transform: translateZ(0);
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 44px;
+  overflow: hidden;
+  z-index: 1;
+  background: #fff;
+}
+.safe-area {
+  position: absolute;
+  inset: 0;
+  padding: 42px 10px 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 68px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: #fff;
+}
+#content::-webkit-scrollbar { display: none; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.section-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  margin: 16px 8px 8px;
+  letter-spacing: .01em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text);
+}
+.section-title .count {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--sub);
+  background: #edf1f7;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.muted {
+  color: var(--sub);
+  font-size: var(--font-sm);
+  line-height: 1.45;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: #fff;
+  border: 1px solid rgba(0,0,0,.04);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 12px rgba(18,24,38,.04), 0 0 0 1px rgba(18,24,38,.02);
+  margin: 0 6px 10px;
+  padding: 14px;
+  transition: transform 80ms ease, box-shadow 150ms ease;
+}
+.card:active { transform: scale(.985); }
+.card.ended-card {
+  background: #f9fafc;
+  border-color: rgba(0,0,0,.03);
+  box-shadow: 0 1px 6px rgba(18,24,38,.02);
+}
+
+/* Hero card */
+.hero {
+  background: linear-gradient(135deg, #ffffff 0%, #fafcff 40%, #f0f5ff 100%);
+  color: var(--text);
+  border: 1px solid rgba(54,95,206,.12);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-xl);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b6df0, #7ba4ff, #3b6df0);
+}
+.hero h1 { font-size: var(--font-hero); margin: 4px 0; line-height: 1.28; font-weight: 700; }
+.hero p { font-size: var(--font-md); color: var(--sub); line-height: 1.4; }
+.hero .hero-stats { display: flex; gap: 16px; margin-top: 14px; }
+.hero .hero-stat { text-align: center; }
+.hero .hero-stat strong { display: block; font-size: 24px; font-weight: 700; color: var(--brand); }
+.hero .hero-stat span { font-size: var(--font-xs); color: var(--sub); }
+
+/* KPI grid */
+.kpi-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.kpi-row::-webkit-scrollbar { display: none; }
+.kpi-card {
+  flex: 0 0 auto;
+  min-width: 108px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+  text-align: center;
+}
+.kpi-card:hover { border-color: #b8caf0; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-card .kpi-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+.kpi-card .kpi-value { font-size: 20px; font-weight: 700; display: block; color: var(--text); }
+.kpi-card .kpi-label { font-size: var(--font-xs); color: var(--sub); margin-top: 2px; display: block; }
+
+/* Job card header */
+.job-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.job-head h3 {
+  margin: 0;
+  font-size: var(--font-lg);
+  line-height: 1.32;
+  letter-spacing: .01em;
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.job-head .deadline-badge {
+  flex-shrink: 0;
+  font-size: var(--font-xs);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.deadline-badge.urgent { background: var(--danger-soft); color: #b91c1c; }
+.deadline-badge.soon { background: var(--warning-soft); color: #b45309; }
+.deadline-badge.ok { background: #eef2f7; color: #566176; }
+
+/* Progress bar */
+.progress-bar-wrap {
+  height: 6px;
+  background: #eef1f7;
+  border-radius: 999px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4776f0, #6b9bff);
+  transition: width 500ms var(--ease-out);
+  box-shadow: 0 1px 3px rgba(54,95,206,.2);
+}
+
+/* Meta row */
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--sub);
+  font-size: var(--font-sm);
+  line-height: 1.45;
+}
+
+/* Action row */
+.action-row { display: flex; gap: 8px; }
+
+/* ============================================================
+   TAGS & BADGES
+   ============================================================ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: .01em;
+}
+.tag.current { background: #eef3ff; color: #375fd0; }
+.tag.missing { background: #fff8ed; color: #bf6713; }
+.tag.done { background: #eaf7f1; color: #157a50; }
+.tag.pending { background: #f0f3f8; color: #566176; }
+.tag.ended { background: #f0f3f8; color: #677286; }
+.tag.favored { background: #fff6ed; color: #c7781a; }
+
+/* Material tag */
+.material-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: var(--font-xs);
+  background: #f5f7fd;
+  color: #546b99;
+  border: 1px solid #e6eaf5;
+  font-weight: 500;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  flex: 1;
+  border: 0;
+  border-radius: var(--radius-sm);
+  height: 38px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 60ms ease, filter 60ms ease, background .15s, box-shadow .15s;
+  letter-spacing: .01em;
+}
+.btn:active { transform: scale(.96); filter: brightness(.94); }
+.btn.primary { background: var(--brand); color: #fff; box-shadow: 0 2px 6px rgba(54,95,206,.25); }
+.btn.primary:hover { background: var(--brand-hover); box-shadow: 0 4px 12px rgba(54,95,206,.3); }
+.btn.ghost { background: #f2f4f9; color: #384764; }
+.btn.ghost:hover { background: #e6eaf4; }
+.btn.danger { background: var(--danger-soft); color: #b91c1c; }
+.btn.danger:hover { background: #fde8e8; }
+.btn.small { flex: 0 0 auto; height: 30px; padding: 0 14px; font-size: var(--font-xs); }
+
+/* ============================================================
+   SEGMENTED CONTROL
+   ============================================================ */
+.seg {
+  display: flex;
+  margin: 4px 6px 8px;
+  background: #f2f4f9;
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  height: 34px;
+  font-weight: 600;
+  font-size: var(--font-sm);
+  color: #667187;
+  cursor: pointer;
+  transition: all .2s;
+}
+.seg button.active { background: #fff; color: #1a2744; box-shadow: 0 2px 8px rgba(18,24,38,.08); }
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline {
+  display: flex;
+  gap: 0;
+  margin-top: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+  scrollbar-width: none;
+  user-select: none;
+}
+.timeline:active { cursor: grabbing; }
+.timeline::-webkit-scrollbar { display: none; }
+.step {
+  position: relative;
+  min-width: 96px;
+  padding-right: 10px;
+  text-align: center;
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+.step::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 22px;
+  width: calc(100% - 18px);
+  height: 2px;
+  background: #d6dde9;
+  transition: background .3s;
+}
+.step:last-child::after { display: none; }
+.dot {
+  width: 16px; height: 16px; border-radius: 50%; margin: 0 auto 6px;
+  border: 2px solid #b8c3d4; background: #fff;
+  position: relative; z-index: 2;
+  transition: all .3s;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: transparent;
+  transition: all .3s;
+}
+.step.done .dot { background: #2f73ff; border-color: #2f73ff; }
+.step.done::after { background: #2f73ff; }
+.step.current .dot {
+  background: #fff;
+  border-color: #2f73ff;
+  box-shadow: 0 0 0 4px #eaf0ff;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+.step.current::after { background: #2f73ff; }
+.step.ended-flow.done .dot { background: #9aa5b7; border-color: #9aa5b7; }
+.step.ended-flow.done::after { background: #9aa5b7; }
+.step.ended-flow.current .dot { border-color: #8d98aa; box-shadow: 0 0 0 4px #edf0f5; }
+.step.ended .dot { background: #8d98aa; border-color: #8d98aa; box-shadow: none; }
+.step.ended::after { background: #8d98aa; }
+.step small {
+  color: #5f6b81; font-size: var(--font-sm); white-space: nowrap; display: block;
+  transition: color .3s;
+}
+.step em {
+  display: block;
+  font-style: normal;
+  color: #8b97ab;
+  font-size: var(--font-xs);
+  margin-top: 2px;
+  transition: color .3s;
+}
+.step.current small { color: #34445f; font-weight: 700; }
+.step.current em { color: #57647b; }
+.step.ended small { color: #636f83; font-weight: 700; }
+.step.ended em { color: #7a8496; }
+
+/* ============================================================
+   MILESTONES
+   ============================================================ */
+.milestone-section { margin-top: 10px; }
+.milestone-section-label {
+  font-size: var(--font-xs);
+  color: var(--sub);
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: .02em;
+}
+.milestone-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.milestone-row::-webkit-scrollbar { display: none; }
+.milestone-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafe;
+  border: 1px solid #e8ecf5;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-width: 140px;
+}
+.milestone-item .ms-icon {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.ms-countdown {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ms-countdown.urgent { background: #fef2f2; color: #b91c1c; }
+.ms-countdown.soon { background: #fff7ed; color: #c2410c; }
+.ms-countdown.normal { background: #eef3ff; color: #375fd0; }
+.ms-countdown.past { background: #f0f3f8; color: #8b97ab; }
+.ms-info { flex: 1; min-width: 0; }
+.ms-info strong { display: block; font-size: var(--font-sm); line-height: 1.3; }
+.ms-info span { font-size: var(--font-xs); color: var(--sub); }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 4px #eaf0ff; }
+  50% { box-shadow: 0 0 0 10px rgba(47,115,255,.08); }
+}
+
+/* ============================================================
+   QUICK IMPORT ENTRIES
+   ============================================================ */
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 6px; }
+.import-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s;
+}
+.import-entry:hover { border-color: #b8caf0; background: #fafcff; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.import-entry .icon-dot {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 16px;
+}
+.import-entry .icon-dot.a { background: linear-gradient(135deg, #eaf0ff, #dce6ff); color: var(--brand); }
+.import-entry .icon-dot.b { background: linear-gradient(135deg, #fef3e4, #fde8d0); color: #d98322; }
+.import-entry .icon-dot.c { background: linear-gradient(135deg, #e6f8ef, #d2f2e3); color: #1f9d68; }
+.import-entry strong { font-size: var(--font-sm); font-weight: 600; color: var(--text); line-height: 1.35; }
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  background: #fff;
+  border-top: 1px solid rgba(0,0,0,.06);
+  padding: 6px 10px;
+}
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #9ca3af;
+  font-size: var(--font-xs);
+  cursor: pointer;
+  transition: color .2s;
+  padding: 4px 0;
+}
+.tab-btn svg { width: 24px; height: 24px; transition: all .2s; }
+.tab-btn.active { color: var(--brand); font-weight: 700; }
+.tab-btn.active svg { transform: translateY(-1px); stroke: var(--brand); }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(13,20,32,0);
+  z-index: 6;
+  pointer-events: none;
+  transition: background .25s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.modal-mask.show {
+  background: rgba(13,20,32,.45);
+  pointer-events: auto;
+}
+.modal {
+  background: #fff;
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-lg) var(--radius-lg);
+  border: 1px solid #dce4ef;
+  box-shadow: 0 -8px 26px rgba(8,16,34,.2);
+  margin: 0 10px 8px;
+  padding: 8px 14px 14px;
+  max-height: 78%;
+  overflow-y: auto;
+  transform: translateY(110%);
+  transition: transform .3s var(--ease-out);
+}
+.modal-mask.show .modal { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 5px;
+  background: #d1d5db;
+  border-radius: 999px;
+  margin: 4px auto 12px;
+}
+.modal h3 { margin: 4px 0 12px; font-size: var(--font-xl); }
+.modal .btn { margin-top: 2px; }
+
+/* ============================================================
+   PILL OPTIONS
+   ============================================================ */
+.pill-option {
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid #e8ecf4;
+  background: #fafcff;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all .15s;
+  font-size: var(--font-md);
+}
+.pill-option:hover { border-color: #c4d2f0; background: #f5f8ff; }
+.pill-option.active { border-color: #7ea1f6; background: #eef3ff; box-shadow: 0 0 0 3px rgba(54,95,206,.08); }
+.pill-option strong { display: block; font-size: var(--font-lg); color: var(--text); }
+.pill-option .muted { font-size: var(--font-sm); margin-top: 3px; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#toastContainer {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  width: 85%;
+  max-width: 300px;
+}
+.toast {
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toast-in .3s var(--spring) forwards;
+}
+.toast.leaving { animation: toast-out .2s ease forwards; }
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+.toast.warning { background: #d97706; }
+.toast.info { background: #3b6df0; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-18px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-12px) scale(.94); }
+}
+
+/* ============================================================
+   SEARCH & FILTER
+   ============================================================ */
+.search-wrap {
+  position: relative;
+  margin: 0 6px 6px;
+}
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1.5px solid #e8ecf4;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  background: #f9fafd;
+  outline: none;
+  transition: all .2s;
+  color: var(--text);
+}
+.search-input:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(54,95,206,.06); }
+.search-input::placeholder { color: #b8c0cf; }
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b0bcca;
+  pointer-events: none;
+}
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: #9ca3af;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  display: none;
+}
+.search-clear.visible { display: block; }
+
+.filter-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 6px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1.5px solid #e8ecf4;
+  background: #fff;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.chip:hover { border-color: #b8caf0; }
+.chip.active { background: #1f2937; color: #fff; border-color: #1f2937; font-weight: 600; }
+
+.sort-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 6px 2px;
+}
+.sort-btn {
+  border: none;
+  background: none;
+  color: var(--brand);
+  font-weight: 600;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #9ca3af;
+}
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: .6;
+}
+.empty-state p { font-size: var(--font-md); margin-bottom: 14px; }
+
+/* ============================================================
+   SWIPE ACTION
+   ============================================================ */
+.swipe-container {
+  position: relative;
+  overflow: hidden;
+  margin: 0 6px 10px;
+  border-radius: var(--radius-lg);
+}
+.swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  font-weight: 700;
+  font-size: var(--font-lg);
+  padding: 0 20px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.swipe-bg.delete { justify-content: flex-end; background: #fef2f2; color: #dc2626; }
+.swipe-bg.favorite { justify-content: flex-start; background: #eff6ff; color: #2563eb; }
+.swipe-content {
+  position: relative;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  transition: transform .25s var(--ease-out);
+  touch-action: pan-y;
+}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 5px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e8ecf4;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  background: #f9fafd;
+  outline: none;
+  transition: all .2s;
+  font-family: inherit;
+  color: var(--text);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--brand);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(54,95,206,.06);
+}
+.form-textarea { resize: vertical; min-height: 70px; font-size: var(--font-lg); }
+.form-select { appearance: none; cursor: pointer; }
+.material-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.material-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #e8ecf4;
+  background: #fff;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: all .15s;
+  font-weight: 500;
+  color: #5f6b81;
+}
+.material-chip.selected { border-color: var(--brand); background: #eef3ff; color: var(--brand); font-weight: 600; }
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ============================================================
+   SETTINGS & MISC
+   ============================================================ */
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--font-lg);
+  cursor: pointer;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row .arrow { color: #b0bcca; font-size: 16px; }
+.hide { display: none !important; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  body { background: #e8ecf2; }
+  .stage { width: 100vw; min-height: 100vh; padding: 0; }
+  .phone-shell {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .screen { border-radius: 0; }
+  .safe-area {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+  .bottom-nav { bottom: 0; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  #toastContainer { top: calc(14px + env(safe-area-inset-top) + 8px); }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone-shell">
+    <div class="screen">
+      <div class="safe-area">
+        <div id="content"></div>
+        <div class="bottom-nav">
+          <button class="tab-btn" data-tab="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>首页</span>
+          </button>
+          <button class="tab-btn active" data-tab="kanban">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="8" width="7" height="13" rx="1"/></svg>
+            <span>看板</span>
+          </button>
+          <button class="tab-btn" data-tab="mine">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>我的</span>
+          </button>
+        </div>
+      </div>
+      <div id="toastContainer"></div>
+      <div id="modalMask" class="modal-mask">
+        <div class="modal" id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+/* ============================================================
+   FLOW TEMPLATES
+   ============================================================ */
+const FLOW_TEMPLATES = {
+  internet: {
+    name: '互联网大厂标准',
+    steps: ['投递简历','评估中','测评','一面','二面','三面','HR面','Offer','签约','已结束']
+  },
+  stateowned: {
+    name: '国企/银行',
+    steps: ['网申','资格审查','笔试','一面','二面','体检','政审','录用','已结束']
+  },
+  foreign: {
+    name: '外企',
+    steps: ['Apply','Phone Screen','Technical Interview','Onsite','Team Match','Offer','Hired','Ended']
+  },
+  intern: {
+    name: '快速流程（实习）',
+    steps: ['投递','简历筛选','面试','Offer','入职','已结束']
+  },
+  custom: {
+    name: '自定义',
+    steps: ['开始','进行中','已结束']
+  }
+};
+
+/* ============================================================
+   DEFAULT STATE
+   ============================================================ */
+function getDefaultState() {
+  return {
+    tab: 'kanban',
+    boardMode: 'active',
+    searchQuery: '',
+    filterStatus: 'all',
+    sortBy: 'updated',
+    modal: null,
+    modalData: null,
+    selectedJobId: null,
+    pendingStepIndex: null,
+
+    jobs: [
+      {
+        id: 'j1', company: '字节跳动', role: '客户端开发实习生',
+        templateId: 'internet', currentIndex: 4,
+        flow: [...FLOW_TEMPLATES.internet.steps],
+        status: '二面',
+        keyInfo: [{ text:'材料已提交', tag:'done' }, { text:'待确认面试时间', tag:'pending' }],
+        lastUpdate: '2026-04-17',
+        milestones: [
+          { stepIndex: 4, date: futureDate(2), time: '14:30', note: '二面（视频面试）' },
+          { stepIndex: 6, date: futureDate(7), time: '10:00', note: 'HR面' }
+        ],
+        notes: '',
+        ended: false,
+        createdAt: '2026-04-10',
+      },
+      {
+        id: 'j2', company: '美团', role: 'AI 产品经理实习生',
+        templateId: 'internet', currentIndex: 2,
+        flow: [...FLOW_TEMPLATES.internet.steps],
+        status: '测评',
+        keyInfo: [{ text:'缺少推荐信', tag:'missing' }, { text:'待完成测评', tag:'pending' }],
+        lastUpdate: '2026-04-18',
+        milestones: [
+          { stepIndex: 3, date: futureDate(1), time: '14:30', note: '一面（腾讯会议）' }
+        ],
+        notes: '准备产品分析案例',
+        ended: false,
+        createdAt: '2026-04-12',
+      },
+      {
+        id: 'j3', company: '网易雷火', role: '游戏策划实习生',
+        templateId: 'internet', currentIndex: 9,
+        flow: [...FLOW_TEMPLATES.internet.steps],
+        status: '已结束',
+        keyInfo: [{ text:'流程终止：二面未通过', tag:'ended' }],
+        lastUpdate: '2026-04-16',
+        milestones: [],
+        notes: '',
+        ended: true,
+        createdAt: '2026-04-05',
+      },
+    ],
+
+    targets: [
+      {
+        id: 't1', company: '腾讯', role: '前端工程师校招',
+        deadline: '2026-04-25',
+        materials: ['简历','成绩单','项目集'],
+        applyUrl: 'https://careers.tencent.com',
+        jd: '参与腾讯云前端基础设施建设，要求熟悉 React/Vue 及工程化工具链。',
+        tags: ['深圳','前端','校招'],
+        favored: true,
+        createdAt: '2026-04-15',
+      },
+      {
+        id: 't2', company: '阿里云', role: '云平台研发实习',
+        deadline: '2026-05-01',
+        materials: ['简历','作品链接'],
+        applyUrl: 'https://talent.alibaba.com',
+        jd: '云计算平台核心系统研发，要求扎实的计算机基础与至少一门后端语言能力。',
+        tags: ['杭州','研发','实习'],
+        favored: false,
+        createdAt: '2026-04-16',
+      },
+    ],
+
+    archived: [],
+    reminders: [
+      { id:'r1', type:'deadline', level:'danger', text:'腾讯前端校招将于 2026-04-25 截止', targetId:'t1' },
+      { id:'r2', type:'material', level:'warn', text:'美团岗位缺少推荐信', targetId:'j2' },
+      { id:'r3', type:'interview', level:'info', text:'4月19日 14:30 一面（腾讯会议）', targetId:'j2' },
+    ],
+  };
+}
+
+/* ============================================================
+   STATE & PERSISTENCE
+   ============================================================ */
+const STORAGE_KEY = 'jobkanban_v2';
+let state = getDefaultState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.jobs) {
+      // migrate old interviewDate to milestones
+      saved.jobs.forEach(function(j) {
+        if (!j.milestones) j.milestones = [];
+        if (j.interviewDate && !j.milestones.length) {
+          j.milestones.push({
+            stepIndex: j.currentIndex != null ? j.currentIndex + 1 : 0,
+            date: j.interviewDate.date,
+            time: j.interviewDate.time || '',
+            note: j.interviewDate.note || ''
+          });
+        }
+        delete j.interviewDate;
+      });
+      state.jobs = saved.jobs;
+    }
+    if (saved.targets) state.targets = saved.targets;
+    if (saved.archived) {
+      saved.archived.forEach(function(j) {
+        if (!j.milestones) j.milestones = [];
+        delete j.interviewDate;
+      });
+      state.archived = saved.archived;
+    }
+    if (saved.reminders) state.reminders = saved.reminders;
+  } catch (e) { /* ignore corrupted data */ }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      jobs: state.jobs,
+      targets: state.targets,
+      archived: state.archived,
+      reminders: state.reminders,
+    }));
+  } catch (e) { showToast('存储空间不足，数据未保存', 'warning'); }
+}
+
+function updateState(changes) {
+  Object.assign(state, changes);
+  persist();
+  render();
+}
+
+function resetToDefault() {
+  state = getDefaultState();
+  persist();
+  render();
+  showToast('已恢复默认数据', 'info');
+}
+
+/* ============================================================
+   DOM REFS
+   ============================================================ */
+const content = document.getElementById('content');
+const modalMask = document.getElementById('modalMask');
+const modalBody = document.getElementById('modalBody');
+const toastContainer = document.getElementById('toastContainer');
+const searchInput = document.getElementById('searchInput');
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function futureDate(daysAhead) {
+  var d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toISOString().slice(0, 10);
+}
+
+function daysUntil(dateStr) {
+  const diff = Math.ceil((new Date(dateStr + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
+  return diff;
+}
+
+function deadlineBadge(dateStr) {
+  const d = daysUntil(dateStr);
+  if (d < 0) return '<span class="deadline-badge urgent">已截止</span>';
+  if (d <= 3) return `<span class="deadline-badge urgent">剩 ${d} 天</span>`;
+  if (d <= 7) return `<span class="deadline-badge soon">剩 ${d} 天</span>`;
+  return `<span class="deadline-badge ok">${d} 天后</span>`;
+}
+
+function progressPercent(job) {
+  if (!job.flow || job.flow.length <= 1) return 0;
+  return Math.round((job.currentIndex / (job.flow.length - 1)) * 100);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(message, type) {
+  type = type || '';
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  const icons = { success:'✓', error:'✗', warning:'⚠', info:'ℹ' };
+  toast.innerHTML = `<span>${icons[type] || 'ℹ'}</span> ${message}`;
+  toastContainer.appendChild(toast);
+
+  const timer = setTimeout(() => {
+    toast.classList.add('leaving');
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+  }, 3000);
+
+  toast.addEventListener('pointerdown', () => { clearTimeout(timer); toast.classList.add('leaving'); toast.addEventListener('animationend', () => toast.remove(), { once: true }); });
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(title, bodyHtml) {
+  state.modal = { title: title };
+  modalBody.innerHTML = `<div class="modal-handle"></div><h3>${title}</h3>${bodyHtml}`;
+  modalMask.classList.add('show');
+  modalBody.scrollTop = 0;
+}
+
+function closeModal() {
+  modalMask.classList.remove('show');
+  state.modal = null;
+  state.modalData = null;
+  state.selectedJobId = null;
+  state.pendingStepIndex = null;
+}
+
+modalMask.addEventListener('click', function(e) {
+  if (e.target === modalMask) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && modalMask.classList.contains('show')) closeModal();
+});
+
+/* ============================================================
+   RENDER: TIMELINE
+   ============================================================ */
+function renderTimeline(flow, currentIndex, ended) {
+  if (!flow || flow.length === 0) return '';
+  return `<div class="timeline">${flow.map(function(s, i) {
+    var isCurrent = i === currentIndex;
+    var isDone = i < currentIndex;
+    var isEndedNode = ended && isCurrent;
+    var stateText = isEndedNode ? '已结束' : isDone ? '已完成' : isCurrent ? '进行中' : '待开始';
+    return '<div class="step ' + (isDone ? 'done' : '') + ' ' + (isCurrent ? 'current' : '') + ' ' + (isEndedNode ? 'ended' : '') + ' ' + (ended ? 'ended-flow' : '') + '"><div class="dot"></div><small>' + s + '</small><em>' + stateText + '</em></div>';
+  }).join('')}</div>`;
+}
+
+/* ============================================================
+   RENDER: HOME
+   ============================================================ */
+function renderHome() {
+  var activeCount = state.jobs.filter(function(j) { return !j.ended; }).length;
+  var targetCount = state.targets.length;
+  var upcomingDeadline = state.targets.reduce(function(min, t) { return !min || t.deadline < min.deadline ? t : min; }, null);
+  var interviewsToday = state.jobs.filter(function(j) { return (j.milestones || []).some(function(m) { return m.date === today(); }); }).length;
+
+  return '' +
+    '<div class="card hero">' +
+      '<h1>今日摘要</h1>' +
+      '<p>流程中 ' + activeCount + ' 个岗位，目标 ' + targetCount + ' 个岗位' + (upcomingDeadline ? '，最近截止 ' + daysUntil(upcomingDeadline.deadline) + ' 天后' : '') + '</p>' +
+      '<div class="hero-stats">' +
+        '<div class="hero-stat"><strong>' + activeCount + '</strong><span>流程中</span></div>' +
+        '<div class="hero-stat"><strong>' + targetCount + '</strong><span>目标岗位</span></div>' +
+        '<div class="hero-stat"><strong>' + (upcomingDeadline ? daysUntil(upcomingDeadline.deadline) : '-') + '</strong><span>天截止</span></div>' +
+        '<div class="hero-stat"><strong>' + interviewsToday + '</strong><span>今日面试</span></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="section-title">关键指标</div>' +
+    '<div class="kpi-row">' +
+      '<button class="kpi-card" data-action="openDailyTasks" data-type="todo">' +
+        '<div class="kpi-icon">&#128203;</div>' +
+        '<span class="kpi-value">' + (activeCount + targetCount) + '</span>' +
+        '<span class="kpi-label">待处理事项</span>' +
+      '</button>' +
+      '<button class="kpi-card" data-action="openDailyTasks" data-type="deadline">' +
+        '<div class="kpi-icon">&#9200;</div>' +
+        '<span class="kpi-value">' + (upcomingDeadline ? upcomingDeadline.company : '-') + '</span>' +
+        '<span class="kpi-label">即将截止</span>' +
+      '</button>' +
+      '<button class="kpi-card" data-action="openDailyTasks" data-type="material">' +
+        '<div class="kpi-icon">&#128221;</div>' +
+        '<span class="kpi-value">' + state.jobs.filter(function(j) { return (j.keyInfo || []).some(function(k) { return k.tag === 'missing'; }); }).length + '</span>' +
+        '<span class="kpi-label">材料缺失</span>' +
+      '</button>' +
+      '<button class="kpi-card" data-action="openDailyTasks" data-type="interview">' +
+        '<div class="kpi-icon">&#128172;</div>' +
+        '<span class="kpi-value">明日</span>' +
+        '<span class="kpi-label">面试提醒</span>' +
+      '</button>' +
+    '</div>' +
+
+    '<div class="section-title">快捷导入</div>' +
+    '<div class="quick-grid">' +
+      '<button class="import-entry" data-action="openImport" data-type="target">' +
+        '<div class="icon-dot a">A</div>' +
+        '<strong>目标岗位<br>截图识别</strong>' +
+      '</button>' +
+      '<button class="import-entry" data-action="openImport" data-type="active">' +
+        '<div class="icon-dot b">B</div>' +
+        '<strong>流程状态<br>截图识别</strong>' +
+      '</button>' +
+      '<button class="import-entry" data-action="openImport" data-type="mail">' +
+        '<div class="icon-dot c">C</div>' +
+        '<strong>邮件识别<br>更新进度</strong>' +
+      '</button>' +
+    '</div>' +
+
+    '<div class="section-title">待确认识别结果</div>' +
+    '<div class="card">' +
+      '<div class="job-head"><h3>美团 · AI 产品经理实习生</h3><span class="tag current">建议更新到 一面</span></div>' +
+      '<div class="meta-row"><span>来源：邮件识别</span><span>通知时间：2026-04-18 09:14</span></div>' +
+      '<div class="action-row">' +
+        '<button class="btn ghost" data-action="closeModal">稍后处理</button>' +
+        '<button class="btn primary" data-action="confirmMailUpdate">确认更新</button>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ============================================================
+   RENDER: MILESTONES
+   ============================================================ */
+function renderMilestones(job) {
+  var ms = (job.milestones || []).filter(function(m) {
+    return m.stepIndex >= job.currentIndex && daysUntil(m.date) >= -1;
+  });
+  if (!ms.length) return '';
+  ms.sort(function(a, b) { return a.date.localeCompare(b.date); });
+
+  var items = ms.map(function(m) {
+    var stepName = job.flow[m.stepIndex] || '步骤' + (m.stepIndex + 1);
+    var d = daysUntil(m.date);
+    var cls, label;
+    if (d < 0) { cls = 'past'; label = '已过期'; }
+    else if (d === 0) { cls = 'urgent'; label = '今天'; }
+    else if (d === 1) { cls = 'urgent'; label = '明天'; }
+    else if (d <= 3) { cls = 'soon'; label = d + '天后'; }
+    else { cls = 'normal'; label = d + '天后'; }
+
+    return '' +
+      '<div class="milestone-item">' +
+        '<div class="ms-icon" style="background:' + (cls === 'urgent' ? '#fef2f2' : cls === 'soon' ? '#fff7ed' : '#eef3ff') + ';color:' + (cls === 'urgent' ? '#dc2626' : cls === 'soon' ? '#ea580c' : '#3b6df0') + ';">&#9200;</div>' +
+        '<div class="ms-info">' +
+          '<strong>' + stepName + '</strong>' +
+          '<span>' + m.date + (m.time ? ' ' + m.time : '') + '</span>' +
+        '</div>' +
+        '<span class="ms-countdown ' + cls + '">' + label + '</span>' +
+      '</div>';
+  }).join('');
+
+  return '<div class="milestone-section"><div class="milestone-section-label">即将到来的节点</div><div class="milestone-row">' + items + '</div></div>';
+}
+
+/* ============================================================
+   RENDER: ACTIVE JOB CARD
+   ============================================================ */
+function activeJobCard(job) {
+  var infoChips = (job.keyInfo || []).map(function(info) {
+    return '<span class="tag ' + info.tag + '">' + info.text + '</span>';
+  }).join('');
+  var pct = progressPercent(job);
+  var msHTML = renderMilestones(job);
+  return '' +
+    '<div class="swipe-container" data-job-id="' + job.id + '">' +
+      '<div class="swipe-bg delete">删除</div>' +
+      '<div class="swipe-bg favorite">' + (job.ended ? '恢复' : '归档') + '</div>' +
+      '<div class="swipe-content">' +
+        '<div class="card ' + (job.ended ? 'ended-card' : '') + '" style="margin:0;border-radius:0;box-shadow:none;">' +
+          '<div class="job-head">' +
+            '<h3>' + job.company + ' · ' + job.role + '</h3>' +
+            '<span class="tag ' + (job.ended ? 'ended' : 'current') + '">' + (job.ended ? '已结束' : '当前：' + job.status) + '</span>' +
+          '</div>' +
+          '<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="meta-row">' +
+            infoChips +
+            '<span>更新：' + job.lastUpdate + '</span>' +
+          '</div>' +
+          (msHTML ? msHTML : '') +
+          renderTimeline(job.flow, job.currentIndex, !!job.ended) +
+          '<div class="action-row" style="margin-top:10px;">' +
+            '<button class="btn ghost" data-action="openJobDetail" data-job-id="' + job.id + '">查看详情</button>' +
+            '<button class="btn primary" data-action="openProgress" data-job-id="' + job.id + '">更新进度</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ============================================================
+   RENDER: TARGET JOB CARD
+   ============================================================ */
+function targetJobCard(item) {
+  var materialTags = (item.materials || []).map(function(m) {
+    return '<span class="material-tag">' + m + '</span>';
+  }).join('');
+  return '' +
+    '<div class="swipe-container" data-target-id="' + item.id + '">' +
+      '<div class="swipe-bg delete">删除</div>' +
+      '<div class="swipe-bg favorite">' + (item.favored ? '取消收藏' : '收藏') + '</div>' +
+      '<div class="swipe-content">' +
+        '<div class="card" style="margin:0;border-radius:0;box-shadow:none;">' +
+          '<div class="job-head">' +
+            '<h3>' + item.company + ' · ' + item.role + '</h3>' +
+            deadlineBadge(item.deadline) +
+          '</div>' +
+          '<div class="meta-row">' +
+            '<span>截止：' + item.deadline + '</span>' +
+            (item.favored ? '<span class="tag favored">重点关注</span>' : '') +
+          '</div>' +
+          '<div style="margin:6px 0;">' + materialTags + '</div>' +
+          (item.jd ? '<div class="muted" style="margin-bottom:6px;">' + item.jd.slice(0, 60) + (item.jd.length > 60 ? '...' : '') + '</div>' : '') +
+          '<div class="action-row">' +
+            '<button class="btn ghost" data-action="toggleFavorite" data-target-id="' + item.id + '">' + (item.favored ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
+            '<button class="btn primary" data-action="confirmApply" data-target-id="' + item.id + '">去投递</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ============================================================
+   RENDER: KANBAN
+   ============================================================ */
+function renderKanban() {
+  var query = (state.searchQuery || '').toLowerCase();
+  var filter = state.filterStatus || 'all';
+
+  function matchesActive(job) {
+    if (query && !(job.company + job.role).toLowerCase().includes(query)) return false;
+    if (filter === 'all') return true;
+    if (filter === 'interview') return !job.ended && job.currentIndex >= 3 && job.currentIndex < 7;
+    if (filter === 'testing') return !job.ended && (job.status.includes('测评') || job.status.includes('笔试'));
+    if (filter === 'ended') return job.ended;
+    if (filter === 'favored') return false;
+    return true;
+  }
+
+  function matchesTarget(item) {
+    if (query && !(item.company + item.role).toLowerCase().includes(query)) return false;
+    if (filter === 'all') return true;
+    if (filter === 'favored') return item.favored;
+    if (filter === 'urgent') { var d = daysUntil(item.deadline); return d >= 0 && d <= 7; }
+    return filter !== 'interview' && filter !== 'testing' && filter !== 'ended';
+  }
+
+  var filteredActive = state.jobs.filter(matchesActive);
+  var filteredTargets = state.targets.filter(matchesTarget);
+  var filteredArchived = state.archived.filter(function(j) {
+    return !query || (j.company + j.role).toLowerCase().includes(query);
+  });
+
+  if (state.sortBy === 'deadline') {
+    filteredTargets.sort(function(a, b) { return a.deadline.localeCompare(b.deadline); });
+  } else {
+    filteredActive.sort(function(a, b) { return b.lastUpdate.localeCompare(a.lastUpdate); });
+    filteredTargets.sort(function(a, b) { return b.createdAt.localeCompare(a.createdAt); });
+    filteredArchived.sort(function(a, b) { return b.lastUpdate.localeCompare(a.lastUpdate); });
+  }
+
+  var searchHTML = '' +
+    '<div class="search-wrap">' +
+      '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+      '<input class="search-input" type="search" placeholder="搜索公司、岗位..." value="' + (state.searchQuery || '') + '" data-action-input="search">' +
+      '<button class="search-clear' + (state.searchQuery ? ' visible' : '') + '" data-action="clearSearch">&times;</button>' +
+    '</div>' +
+    '<div class="filter-chips">' +
+      '<button class="chip' + (filter === 'all' ? ' active' : '') + '" data-action="setFilter" data-filter="all">全部</button>' +
+      '<button class="chip' + (filter === 'interview' ? ' active' : '') + '" data-action="setFilter" data-filter="interview">面试中</button>' +
+      '<button class="chip' + (filter === 'testing' ? ' active' : '') + '" data-action="setFilter" data-filter="testing">测评/笔试</button>' +
+      '<button class="chip' + (filter === 'ended' ? ' active' : '') + '" data-action="setFilter" data-filter="ended">已结束</button>' +
+      '<button class="chip' + (filter === 'favored' ? ' active' : '') + '" data-action="setFilter" data-filter="favored">重点关注</button>' +
+      '<button class="chip' + (filter === 'urgent' ? ' active' : '') + '" data-action="setFilter" data-filter="urgent">即将截止</button>' +
+    '</div>' +
+    '<div class="sort-row">' +
+      '<button class="sort-btn" data-action="toggleSort">' + (state.sortBy === 'deadline' ? '排序：截止日期' : '排序：最近更新') + '</button>' +
+    '</div>';
+
+  var segHTML = '' +
+    '<div class="seg">' +
+      '<button class="' + (state.boardMode === 'active' ? 'active' : '') + '" data-action="switchBoard" data-mode="active">流程中' + (state.jobs.filter(function(j){return !j.ended;}).length ? ' · ' + state.jobs.filter(function(j){return !j.ended;}).length : '') + '</button>' +
+      '<button class="' + (state.boardMode === 'target' ? 'active' : '') + '" data-action="switchBoard" data-mode="target">目标岗位' + (state.targets.length ? ' · ' + state.targets.length : '') + '</button>' +
+      '<button class="' + (state.boardMode === 'archived' ? 'active' : '') + '" data-action="switchBoard" data-mode="archived">已归档' + (state.archived.length ? ' · ' + state.archived.length : '') + '</button>' +
+    '</div>';
+
+  var listHTML = '';
+  var addBtn = '';
+
+  if (state.boardMode === 'active') {
+    addBtn = '<button class="btn ghost small" data-action="openAddJob" style="margin-right:6px;">+ 新增岗位</button>';
+    if (filteredActive.length === 0) {
+      listHTML = '<div class="empty-state"><div class="empty-icon">&#128203;</div><p>' + (query ? '没有找到匹配的岗位' : '还没有投递记录') + '</p>' + (!query ? '<button class="btn primary small" data-action="openAddJob">添加流程中岗位</button>' : '') + '</div>';
+    } else {
+      listHTML = filteredActive.map(activeJobCard).join('');
+    }
+  } else if (state.boardMode === 'target') {
+    addBtn = '<button class="btn ghost small" data-action="openAddTarget" style="margin-right:6px;">+ 新增目标</button>';
+    if (filteredTargets.length === 0) {
+      listHTML = '<div class="empty-state"><div class="empty-icon">&#127919;</div><p>' + (query ? '没有找到匹配的岗位' : '还没有目标岗位，去添加一个吧') + '</p>' + (!query ? '<button class="btn primary small" data-action="openAddTarget">添加目标岗位</button>' : '') + '</div>';
+    } else {
+      listHTML = filteredTargets.map(targetJobCard).join('');
+    }
+  } else {
+    if (filteredArchived.length === 0) {
+      listHTML = '<div class="empty-state"><div class="empty-icon">&#128451;</div><p>还没有归档岗位</p></div>';
+    } else {
+      listHTML = filteredArchived.map(activeJobCard).join('');
+    }
+  }
+
+  return '' +
+    '<div class="section-title">申请看板' + addBtn + '</div>' +
+    searchHTML +
+    segHTML +
+    listHTML;
+}
+
+/* ============================================================
+   RENDER: MINE
+   ============================================================ */
+function renderMine() {
+  var activeCount = state.jobs.filter(function(j) { return !j.ended; }).length;
+  var archivedCount = state.jobs.filter(function(j) { return j.ended; }).length + state.archived.length;
+  return '' +
+    '<div class="section-title">我的</div>' +
+    '<div class="card">' +
+      '<div class="job-head"><h3>王同学</h3><span class="muted">计算机学院 · 2027 届</span></div>' +
+      '<div class="meta-row"><span>目标方向：客户端 / AI 产品</span><span>流程中：' + activeCount + ' 个 · 已归档：' + archivedCount + ' 个</span></div>' +
+    '</div>' +
+
+    '<div class="section-title">提醒中心</div>' +
+    '<div class="card">' +
+      (state.reminders.length > 0 ? state.reminders.map(function(r) {
+        var cls = r.level === 'danger' ? 'missing' : r.level === 'warn' ? 'pending' : 'current';
+        return '<div class="meta-row"><span class="tag ' + cls + '">' + r.type + '</span><span>' + r.text + '</span></div>';
+      }).join('') : '<div class="muted">暂无提醒</div>') +
+    '</div>' +
+
+    '<div class="section-title">识别记录</div>' +
+    '<div class="card">' +
+      '<div class="job-head"><h3>邮件识别记录</h3><span>近 7 天</span></div>' +
+      '<div class="meta-row"><span>共 12 封识别成功</span><span>待确认 2 条</span></div>' +
+      '<button class="btn ghost" data-action="openImport" data-type="mail">查看待确认结果</button>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="job-head"><h3>截图导入记录</h3><span>批量导入</span></div>' +
+      '<div class="meta-row"><span>目标岗位截图 9 张</span><span>流程状态截图 14 张</span></div>' +
+      '<button class="btn ghost" data-action="openImport" data-type="active">查看导入明细</button>' +
+    '</div>' +
+
+    '<div class="section-title">设置</div>' +
+    '<div class="card">' +
+      '<div class="setting-row" data-action="resetData">恢复默认数据<span class="arrow">&#8250;</span></div>' +
+      '<div class="setting-row" data-action="exportData">导出数据 (JSON)<span class="arrow">&#8250;</span></div>' +
+      '<div class="muted" style="padding:8px 0;">版本 2.0 · 数据存储在浏览器本地</div>' +
+    '</div>';
+}
+
+/* ============================================================
+   MAIN RENDER
+   ============================================================ */
+function render() {
+  content.innerHTML = state.tab === 'home' ? renderHome() : state.tab === 'kanban' ? renderKanban() : renderMine();
+  enableTimelineDragging();
+  setupSwipeCards();
+}
+
+/* ============================================================
+   MODAL CONTENT RENDERERS
+   ============================================================ */
+function openImportModal(type) {
+  var map = {
+    target: {
+      title: '截图识别 · 目标岗位',
+      body: '' +
+        '<p class="muted">支持批量上传岗位截图，识别后进入目标岗位池。</p>' +
+        '<div class="pill-option active"><strong>识别结果 #1</strong><div class="muted">小红书 · 产品运营实习生 · 截止 2026-04-27</div></div>' +
+        '<div class="pill-option"><strong>识别结果 #2</strong><div class="muted">百度 · 客户端研发实习生 · 材料缺成绩单</div></div>' +
+        '<div class="action-row"><button class="btn ghost" data-action="closeModal">取消</button><button class="btn primary" data-action="closeModal">确认导入目标池</button></div>',
+    },
+    active: {
+      title: '截图识别 · 流程中岗位/面试状态',
+      body: '' +
+        '<p class="muted">识别投递成功页、测评通知、面试通知、Offer 通知与流程状态页。</p>' +
+        '<div class="pill-option active"><strong>建议匹配</strong><div class="muted">美团 · AI 产品经理实习生 → 建议更新为 一面</div></div>' +
+        '<div class="pill-option"><strong>新建流程中岗位</strong><div class="muted">快手 · 前端开发实习生（来源：投递成功截图）</div></div>' +
+        '<div class="action-row"><button class="btn ghost" data-action="closeModal">取消</button><button class="btn primary" data-action="closeModal">确认导入并待人工确认</button></div>',
+    },
+    mail: {
+      title: '邮件识别更新进度',
+      body: '' +
+        '<p class="muted">已识别公司、岗位、轮次、通知时间与当前状态，需确认后更新。</p>' +
+        '<div class="pill-option active"><strong>腾讯 · 前端工程师校招</strong><div class="muted">邮件建议：更新为 二面 · 2026-04-18 10:03</div></div>' +
+        '<div class="pill-option"><strong>字节跳动 · 客户端开发实习生</strong><div class="muted">邮件建议：更新为 HR面 · 2026-04-18 08:26</div></div>' +
+        '<div class="action-row"><button class="btn ghost" data-action="closeModal">稍后处理</button><button class="btn primary" data-action="closeModal">批量确认更新</button></div>',
+    },
+  };
+  var m = map[type];
+  if (m) openModal(m.title, m.body);
+}
+
+function openProgressModal(jobId) {
+  var job = state.jobs.find(function(j) { return j.id === jobId; });
+  if (!job) return;
+  state.selectedJobId = jobId;
+  state.pendingStepIndex = job.currentIndex;
+
+  var existingMs = (job.milestones || []).find(function(m) { return m.stepIndex === job.currentIndex; });
+  var msDate = existingMs ? existingMs.date : '';
+  var msTime = existingMs ? existingMs.time : '';
+  var msNote = existingMs ? existingMs.note : '';
+
+  var options = job.flow.map(function(step, i) {
+    var hasMs = (job.milestones || []).some(function(m) { return m.stepIndex === i; });
+    return '<button class="pill-option' + (i === job.currentIndex ? ' active' : '') + '" data-action="pickStep" data-step-index="' + i + '"><strong>' + step + '</strong><div class="muted">' + (i < job.currentIndex ? '已完成' : i === job.currentIndex ? '当前进行中' : '未开始') + (hasMs ? ' · 已设时间' : '') + '</div></button>';
+  }).join('');
+
+  openModal('更新进度',
+    '<div class="muted">' + job.company + ' · ' + job.role + '</div>' +
+    renderTimeline(job.flow, job.currentIndex, !!job.ended) +
+    '<div style="margin-top:10px;">' + options + '</div>' +
+    '<div class="milestone-section" style="margin-top:12px;">' +
+      '<div class="milestone-section-label">设置节点时间（可选）</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<div class="form-group" style="flex:1;margin-bottom:0;">' +
+          '<label class="form-label">日期</label>' +
+          '<input class="form-input" type="date" id="msDate" value="' + msDate + '" style="font-size:14px;">' +
+        '</div>' +
+        '<div class="form-group" style="flex:1;margin-bottom:0;">' +
+          '<label class="form-label">时间</label>' +
+          '<input class="form-input" type="time" id="msTime" value="' + msTime + '" style="font-size:14px;">' +
+        '</div>' +
+      '</div>' +
+      '<div class="form-group" style="margin-top:8px;margin-bottom:0;">' +
+        '<label class="form-label">备注</label>' +
+        '<input class="form-input" type="text" id="msNote" value="' + msNote + '" placeholder="如：腾讯会议链接..." style="font-size:14px;">' +
+      '</div>' +
+    '</div>' +
+    '<div class="action-row" style="margin-top:12px;">' +
+      '<button class="btn ghost" data-action="closeModal">取消</button>' +
+      '<button class="btn primary" data-action="saveStep">保存</button>' +
+    '</div>'
+  );
+}
+
+function openJobDetailModal(jobId) {
+  var job = state.jobs.find(function(j) { return j.id === jobId; });
+  if (!job) return;
+  var keyInfoText = (job.keyInfo || []).map(function(info) { return info.text; }).join(' / ');
+  var tpl = FLOW_TEMPLATES[job.templateId];
+  openModal('岗位详情',
+    '<div class="muted">' + job.company + ' · ' + job.role + '</div>' +
+    '<div class="meta-row"><span>当前状态：' + job.status + '</span><span>流程模板：' + (tpl ? tpl.name : '自定义') + '</span></div>' +
+    '<div class="meta-row"><span>关键信息：' + (keyInfoText || '无') + '</span></div>' +
+    renderTimeline(job.flow, job.currentIndex, !!job.ended) +
+    '<div class="meta-row"><span>最近更新：' + job.lastUpdate + '</span></div>' +
+    ((job.milestones || []).length > 0 ? '<div class="meta-row">' + job.milestones.map(function(m) { var stepName = job.flow[m.stepIndex] || '步骤' + (m.stepIndex + 1); var d = daysUntil(m.date); var label = d < 0 ? '已过期' : d === 0 ? '今天' : d === 1 ? '明天' : d + '天后'; return '<span><strong>' + stepName + '</strong>：' + m.date + ' ' + (m.time || '') + ' · ' + label + (m.note ? '（' + m.note + '）' : '') + '</span>'; }).join('<br>') + '</div>' : '') +
+    (job.notes ? '<div class="meta-row"><span>备注：' + job.notes + '</span></div>' : '') +
+    '<div class="action-row">' +
+      '<button class="btn ghost" data-action="closeModal">关闭</button>' +
+      '<button class="btn primary" data-action="openProgress" data-job-id="' + job.id + '">更新进度</button>' +
+    '</div>'
+  );
+}
+
+function openDailyTasksModal(type) {
+  var map = {
+    todo: {
+      title: '今日待处理事项',
+      body: '' +
+        '<div class="pill-option"><strong>美团 · AI 产品经理实习生</strong><div class="muted">类型：待完成测评</div></div>' +
+        '<div class="pill-option"><strong>腾讯 · 前端工程师校招</strong><div class="muted">类型：截止提醒 · 确认材料并投递</div></div>' +
+        '<div class="pill-option"><strong>字节跳动 · 客户端开发实习生</strong><div class="muted">类型：面试提醒 · 确认二面时间</div></div>' +
+        '<div class="pill-option"><strong>网易雷火 · 游戏策划实习生</strong><div class="muted">类型：状态确认 · 归档已结束流程</div></div>',
+    },
+    deadline: {
+      title: '即将截止岗位',
+      body: state.targets.filter(function(t) { var d = daysUntil(t.deadline); return d >= 0 && d <= 7; }).map(function(t) {
+        return '<div class="pill-option"><strong>' + t.company + ' · ' + t.role + '</strong><div class="muted">截止：' + t.deadline + ' · 剩 ' + daysUntil(t.deadline) + ' 天</div></div>';
+      }).join('') || '<div class="muted">暂无即将截止的岗位</div>',
+    },
+    material: {
+      title: '材料缺失提醒',
+      body: state.jobs.filter(function(j) { return (j.keyInfo || []).some(function(k) { return k.tag === 'missing'; }); }).map(function(j) {
+        return '<div class="pill-option"><strong>' + j.company + ' · ' + j.role + '</strong><div class="muted">' + (j.keyInfo || []).filter(function(k) { return k.tag === 'missing'; }).map(function(k) { return k.text; }).join(', ') + '</div></div>';
+      }).join('') || '<div class="muted">暂无材料缺失提醒</div>',
+    },
+    interview: {
+      title: '面试提醒',
+      body: state.jobs.reduce(function(acc, j) {
+        (j.milestones || []).forEach(function(m) {
+          if (daysUntil(m.date) >= 0) {
+            acc.push('<div class="pill-option"><strong>' + j.company + ' · ' + j.role + '</strong><div class="muted">' + (j.flow[m.stepIndex] || '节点') + '：' + m.date + ' ' + (m.time || '') + ' · ' + (m.note || '') + '</div></div>');
+          }
+        });
+        return acc;
+      }, []).join('') || '<div class="muted">暂无即将到来的节点</div>',
+    },
+  };
+  var m = map[type];
+  if (!m) return;
+  openModal(m.title,
+    m.body +
+    '<div class="action-row">' +
+      '<button class="btn ghost" data-action="closeModal">关闭</button>' +
+      '<button class="btn primary" data-action="closeModal" data-also="goKanban">去看板处理</button>' +
+    '</div>'
+  );
+}
+
+function openConfirmApplyModal(targetId) {
+  var item = state.targets.find(function(t) { return t.id === targetId; });
+  if (!item) return;
+  openModal('确认前往投递',
+    '<div class="muted">即将跳转到招聘投递官网，请确认是否前往投递。</div>' +
+    '<div class="pill-option"><strong>' + item.company + ' · ' + item.role + '</strong><div class="muted">目标链接：' + item.applyUrl + '</div></div>' +
+    '<div class="action-row">' +
+      '<button class="btn ghost" data-action="closeModal">取消</button>' +
+      '<button class="btn primary" data-action="goApply" data-url="' + item.applyUrl + '" data-target-id="' + item.id + '">确认跳转</button>' +
+    '</div>' +
+    '<div class="action-row" style="margin-top:8px;">' +
+      '<button class="btn ghost" data-action="markAsApplied" data-target-id="' + item.id + '">标记为已投递并移至流程中</button>' +
+    '</div>'
+  );
+}
+
+function openAddTargetForm() {
+  openModal('新增目标岗位',
+    '<div class="form-group"><label class="form-label">公司名称</label><input class="form-input" id="formCompany" placeholder="如：腾讯"></div>' +
+    '<div class="form-group"><label class="form-label">岗位名称</label><input class="form-input" id="formRole" placeholder="如：前端工程师校招"></div>' +
+    '<div class="form-group"><label class="form-label">截止日期</label><input class="form-input" type="date" id="formDeadline" value="' + today() + '"></div>' +
+    '<div class="form-group"><label class="form-label">投递链接</label><input class="form-input" id="formUrl" placeholder="https://..."></div>' +
+    '<div class="form-group"><label class="form-label">材料要求</label>' +
+      '<div class="material-pick" id="formMaterials">' +
+        '<span class="material-chip" data-mat="简历">简历</span>' +
+        '<span class="material-chip" data-mat="成绩单">成绩单</span>' +
+        '<span class="material-chip" data-mat="作品集">作品集</span>' +
+        '<span class="material-chip" data-mat="推荐信">推荐信</span>' +
+        '<span class="material-chip" data-mat="项目链接">项目链接</span>' +
+        '<span class="material-chip" data-mat="案例分析">案例分析</span>' +
+      '</div></div>' +
+    '<div class="form-group"><label class="form-label">JD 摘要</label><textarea class="form-textarea" id="formJd" placeholder="岗位职责与要求..."></textarea></div>' +
+    '<div class="action-row"><button class="btn ghost" data-action="closeModal">取消</button><button class="btn primary" data-action="saveTarget">保存</button></div>'
+  );
+}
+
+function openAddJobForm() {
+  var tplOptions = Object.keys(FLOW_TEMPLATES).map(function(k) {
+    return '<option value="' + k + '">' + FLOW_TEMPLATES[k].name + '</option>';
+  }).join('');
+  openModal('新增流程中岗位',
+    '<div class="form-group"><label class="form-label">公司名称</label><input class="form-input" id="formCompany" placeholder="如：腾讯"></div>' +
+    '<div class="form-group"><label class="form-label">岗位名称</label><input class="form-input" id="formRole" placeholder="如：产品经理培训生"></div>' +
+    '<div class="form-group"><label class="form-label">流程模板</label><select class="form-select" id="formTemplate">' + tplOptions + '</select></div>' +
+    '<div class="form-group"><label class="form-label">备注</label><textarea class="form-textarea" id="formNotes" placeholder="面试时间、注意事项等..."></textarea></div>' +
+    '<div class="action-row"><button class="btn ghost" data-action="closeModal">取消</button><button class="btn primary" data-action="saveJob">保存</button></div>'
+  );
+}
+
+/* ============================================================
+   ACTIONS (called by event delegation)
+   ============================================================ */
+var actions = {
+  switchBoard: function(mode) {
+    updateState({ boardMode: mode });
+  },
+
+  pickStep: function(stepIndex) {
+    state.pendingStepIndex = stepIndex;
+    modalBody.querySelectorAll('.pill-option').forEach(function(el, i) {
+      el.classList.toggle('active', i === stepIndex);
+    });
+    // refresh milestone date fields for the newly picked step
+    var job = state.jobs.find(function(j) { return j.id === state.selectedJobId; });
+    if (!job) return;
+    var existingMs = (job.milestones || []).find(function(m) { return m.stepIndex === stepIndex; });
+    var dateEl = document.getElementById('msDate');
+    var timeEl = document.getElementById('msTime');
+    var noteEl = document.getElementById('msNote');
+    if (dateEl) dateEl.value = existingMs ? existingMs.date : '';
+    if (timeEl) timeEl.value = existingMs ? existingMs.time : '';
+    if (noteEl) noteEl.value = existingMs ? existingMs.note : '';
+  },
+
+  saveStep: function() {
+    var jobId = state.selectedJobId;
+    var idx = state.pendingStepIndex;
+    if (!jobId || idx == null) return;
+    var job = state.jobs.find(function(j) { return j.id === jobId; });
+    if (!job) return;
+    var newStatus = job.flow[idx];
+    var wasEnded = job.ended;
+    job.currentIndex = idx;
+    job.status = newStatus;
+    job.lastUpdate = today() + ' 手动更新到 ' + newStatus;
+    if (newStatus === '已结束' || newStatus === 'Ended' || newStatus === 'Hired') {
+      job.ended = true;
+    } else if (wasEnded && newStatus !== '已结束') {
+      job.ended = false;
+    }
+
+    // save milestone date
+    var msDateInput = document.getElementById('msDate');
+    var msTimeInput = document.getElementById('msTime');
+    var msNoteInput = document.getElementById('msNote');
+    var msDate = msDateInput ? msDateInput.value : '';
+    var msTime = msTimeInput ? msTimeInput.value : '';
+    var msNote = msNoteInput ? msNoteInput.value : '';
+    if (!job.milestones) job.milestones = [];
+    var existingIdx = job.milestones.findIndex(function(m) { return m.stepIndex === idx; });
+    if (msDate) {
+      var entry = { stepIndex: idx, date: msDate, time: msTime, note: msNote };
+      if (existingIdx >= 0) {
+        job.milestones[existingIdx] = entry;
+      } else {
+        job.milestones.push(entry);
+      }
+    } else if (existingIdx >= 0) {
+      job.milestones.splice(existingIdx, 1);
+    }
+
+    closeModal();
+    persist();
+    render();
+    showToast('进度已更新至「' + newStatus + '」', 'success');
+  },
+
+  confirmMailUpdate: function() {
+    var job = state.jobs.find(function(j) { return j.company === '美团'; });
+    if (job) {
+      var idx = job.flow.indexOf('一面');
+      if (idx >= 0) {
+        job.currentIndex = idx;
+        job.status = '一面';
+        job.lastUpdate = today() + ' 邮件识别确认：更新到一面';
+      }
+    }
+    persist();
+    render();
+    showToast('已确认更新流程节点', 'success');
+  },
+
+  openImport: function(type) { openImportModal(type); },
+  openProgress: function(jobId) { openProgressModal(jobId); },
+  openJobDetail: function(jobId) { openJobDetailModal(jobId); },
+  openDailyTasks: function(type) { openDailyTasksModal(type); },
+  confirmApply: function(targetId) { openConfirmApplyModal(targetId); },
+  openAddTarget: function() { openAddTargetForm(); },
+  openAddJob: function() { openAddJobForm(); },
+  closeModal: function() { closeModal(); },
+
+  goApply: function(url, targetId) {
+    closeModal();
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    showToast('已打开投递链接', 'info');
+  },
+
+  markAsApplied: function(targetId) {
+    var idx = state.targets.findIndex(function(t) { return t.id === targetId; });
+    if (idx === -1) return;
+    var item = state.targets[idx];
+    var template = FLOW_TEMPLATES.internet;
+    state.jobs.push({
+      id: uid(),
+      company: item.company,
+      role: item.role,
+      templateId: 'internet',
+      flow: [...template.steps],
+      currentIndex: 0,
+      status: template.steps[0],
+      keyInfo: [{ text: '已投递', tag: 'done' }],
+      lastUpdate: today(),
+      milestones: [],
+      notes: '',
+      ended: false,
+      createdAt: today(),
+    });
+    state.targets.splice(idx, 1);
+    closeModal();
+    persist();
+    render();
+    showToast('「' + item.company + '」已移至流程中岗位', 'success');
+  },
+
+  toggleFavorite: function(targetId) {
+    var item = state.targets.find(function(t) { return t.id === targetId; });
+    if (!item) return;
+    item.favored = !item.favored;
+    persist();
+    render();
+    showToast(item.favored ? '已设为重点关注' : '已取消重点关注', 'info');
+  },
+
+  setFilter: function(filter) {
+    updateState({ filterStatus: filter });
+  },
+
+  toggleSort: function() {
+    updateState({ sortBy: state.sortBy === 'deadline' ? 'updated' : 'deadline' });
+  },
+
+  clearSearch: function() {
+    updateState({ searchQuery: '' });
+  },
+
+  archiveJob: function(jobId) {
+    var idx = state.jobs.findIndex(function(j) { return j.id === jobId; });
+    if (idx === -1) return;
+    var job = state.jobs[idx];
+    job.ended = !job.ended;
+    if (job.ended) {
+      job.status = '已结束';
+      job.lastUpdate = today() + ' 归档';
+      showToast('已归档「' + job.company + '」', 'info');
+    } else {
+      job.status = job.flow[Math.max(0, job.currentIndex - 1)] || job.status;
+      job.lastUpdate = today() + ' 恢复';
+      showToast('已恢复「' + job.company + '」', 'info');
+    }
+    persist();
+    render();
+  },
+
+  deleteJob: function(jobId) {
+    if (!confirm('确认删除此岗位？此操作不可恢复。')) return;
+    state.jobs = state.jobs.filter(function(j) { return j.id !== jobId; });
+    state.archived = state.archived.filter(function(j) { return j.id !== jobId; });
+    persist();
+    render();
+    showToast('已删除岗位', 'error');
+  },
+
+  deleteTarget: function(targetId) {
+    if (!confirm('确认删除此目标岗位？此操作不可恢复。')) return;
+    state.targets = state.targets.filter(function(t) { return t.id !== targetId; });
+    persist();
+    render();
+    showToast('已删除目标岗位', 'error');
+  },
+
+  saveTarget: function() {
+    var company = (document.getElementById('formCompany')?.value || '').trim();
+    var role = (document.getElementById('formRole')?.value || '').trim();
+    if (!company || !role) { showToast('公司名称和岗位名称为必填', 'warning'); return; }
+    var materials = [];
+    document.querySelectorAll('#formMaterials .material-chip.selected').forEach(function(el) {
+      materials.push(el.dataset.mat);
+    });
+    state.targets.push({
+      id: uid(),
+      company: company,
+      role: role,
+      deadline: document.getElementById('formDeadline')?.value || today(),
+      materials: materials,
+      applyUrl: document.getElementById('formUrl')?.value || '',
+      jd: document.getElementById('formJd')?.value || '',
+      tags: [],
+      favored: false,
+      createdAt: today(),
+    });
+    closeModal();
+    persist();
+    render();
+    showToast('已添加目标岗位「' + company + '」', 'success');
+  },
+
+  saveJob: function() {
+    var company = (document.getElementById('formCompany')?.value || '').trim();
+    var role = (document.getElementById('formRole')?.value || '').trim();
+    if (!company || !role) { showToast('公司名称和岗位名称为必填', 'warning'); return; }
+    var tplId = document.getElementById('formTemplate')?.value || 'internet';
+    var template = FLOW_TEMPLATES[tplId] || FLOW_TEMPLATES.internet;
+    state.jobs.push({
+      id: uid(),
+      company: company,
+      role: role,
+      templateId: tplId,
+      flow: [...template.steps],
+      currentIndex: 0,
+      status: template.steps[0],
+      keyInfo: [],
+      lastUpdate: today(),
+      milestones: [],
+      notes: document.getElementById('formNotes')?.value || '',
+      ended: false,
+      createdAt: today(),
+    });
+    closeModal();
+    persist();
+    render();
+    showToast('已添加流程中岗位「' + company + '」', 'success');
+  },
+
+  resetData: function() {
+    if (confirm('确认恢复为默认数据？所有修改将丢失。')) {
+      resetToDefault();
+    }
+  },
+
+  exportData: function() {
+    var data = JSON.stringify({ jobs: state.jobs, targets: state.targets, archived: state.archived, reminders: state.reminders }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'jobkanban-backup-' + today() + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('数据已导出', 'success');
+  },
+
+  goKanban: function() {
+    updateState({ tab: 'kanban' });
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.tab === 'kanban');
+    });
+  },
+};
+
+/* ============================================================
+   EVENT DELEGATION
+   ============================================================ */
+content.addEventListener('click', function(e) {
+  var el = e.target.closest('[data-action]');
+  if (!el) return;
+  var action = el.dataset.action;
+  var handler = actions[action];
+  if (!handler) return;
+
+  e.preventDefault();
+  var args = [];
+  if (el.dataset.mode) args.push(el.dataset.mode);
+  if (el.dataset.type) args.push(el.dataset.type);
+  if (el.dataset.jobId) args.push(el.dataset.jobId);
+  if (el.dataset.targetId) args.push(el.dataset.targetId);
+  if (el.dataset.stepIndex != null) args.push(parseInt(el.dataset.stepIndex));
+  if (el.dataset.url) args.push(el.dataset.url);
+  if (el.dataset.filter) args.push(el.dataset.filter);
+  if (el.dataset.also) {
+    var also = el.dataset.also;
+    handler.apply(null, args);
+    if (actions[also]) actions[also]();
+    return;
+  }
+  handler.apply(null, args);
+});
+
+/* ============================================================
+   MODAL EVENT DELEGATION
+   ============================================================ */
+modalBody.addEventListener('click', function(e) {
+  var el = e.target.closest('[data-action]');
+  if (!el) return;
+  var action = el.dataset.action;
+  var handler = actions[action];
+  if (!handler) return;
+
+  e.preventDefault();
+  var args = [];
+  if (el.dataset.mode) args.push(el.dataset.mode);
+  if (el.dataset.type) args.push(el.dataset.type);
+  if (el.dataset.jobId) args.push(el.dataset.jobId);
+  if (el.dataset.targetId) args.push(el.dataset.targetId);
+  if (el.dataset.stepIndex != null) args.push(parseInt(el.dataset.stepIndex));
+  if (el.dataset.url) args.push(el.dataset.url);
+  if (el.dataset.filter) args.push(el.dataset.filter);
+  if (el.dataset.also) {
+    var also = el.dataset.also;
+    handler.apply(null, args);
+    if (actions[also]) actions[also]();
+    return;
+  }
+  handler.apply(null, args);
+});
+
+/* ============================================================
+   MATERIAL CHIP CLICKS IN MODAL
+   ============================================================ */
+modalBody.addEventListener('click', function(e) {
+  var chip = e.target.closest('.material-chip');
+  if (!chip) return;
+  chip.classList.toggle('selected');
+});
+
+/* ============================================================
+   SEARCH INPUT HANDLING
+   ============================================================ */
+content.addEventListener('input', function(e) {
+  var el = e.target;
+  if (el.dataset.actionInput === 'search') {
+    updateState({ searchQuery: el.value });
+  }
+});
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var tab = btn.dataset.tab;
+    updateState({ tab: tab });
+    document.querySelectorAll('.tab-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+  });
+});
+
+/* ============================================================
+   TIMELINE DRAGGING
+   ============================================================ */
+function enableTimelineDragging() {
+  document.querySelectorAll('.timeline').forEach(function(el) {
+    if (el.dataset.dragBound === '1') return;
+    el.dataset.dragBound = '1';
+    var isDown = false, startX = 0, scrollLeft = 0, axisLocked = null;
+
+    el.addEventListener('pointerdown', function(e) {
+      isDown = true;
+      axisLocked = null;
+      startX = e.clientX;
+      scrollLeft = el.scrollLeft;
+      el.setPointerCapture(e.pointerId);
+    });
+
+    el.addEventListener('pointermove', function(e) {
+      if (!isDown) return;
+      var dx = Math.abs(e.clientX - startX);
+      if (!axisLocked && dx > 8) axisLocked = 'x';
+      var walk = e.clientX - startX;
+      el.scrollLeft = scrollLeft - walk;
+    });
+
+    el.addEventListener('wheel', function(e) {
+      var absX = Math.abs(e.deltaX);
+      var absY = Math.abs(e.deltaY);
+      if (absX > absY) { el.scrollLeft += e.deltaX; e.preventDefault(); return; }
+      if (absY > 0 && el.scrollWidth > el.clientWidth) { el.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+
+    var endDrag = function() { isDown = false; axisLocked = null; };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('pointerleave', endDrag);
+  });
+}
+
+/* ============================================================
+   SWIPE GESTURES
+   ============================================================ */
+function setupSwipeCards() {
+  document.querySelectorAll('.swipe-container').forEach(function(container) {
+    if (container.dataset.swipeSetup === '1') return;
+    container.dataset.swipeSetup = '1';
+
+    var content = container.querySelector('.swipe-content');
+    var deleteBg = container.querySelector('.swipe-bg.delete');
+    var favBg = container.querySelector('.swipe-bg.favorite');
+    var startX = 0, currentX = 0, isDown = false, captured = false;
+    var THRESHOLD = 80;
+
+    container.addEventListener('pointerdown', function(e) {
+      isDown = true;
+      captured = false;
+      startX = e.clientX;
+      currentX = 0;
+    });
+
+    container.addEventListener('pointermove', function(e) {
+      if (!isDown) return;
+      currentX = e.clientX - startX;
+      if (Math.abs(currentX) > 5 && !captured) {
+        captured = true;
+        content.style.transition = 'none';
+        container.setPointerCapture(e.pointerId);
+      }
+      if (!captured) return;
+      currentX = Math.max(-160, Math.min(160, currentX));
+      content.style.transform = 'translateX(' + currentX + 'px)';
+      if (deleteBg) deleteBg.style.opacity = String(Math.max(0, -currentX / THRESHOLD));
+      if (favBg) favBg.style.opacity = String(Math.max(0, currentX / THRESHOLD));
+    });
+
+    container.addEventListener('pointerup', function() {
+      if (!isDown) return;
+      isDown = false;
+      if (!captured) return; // simple tap, let click event handle it
+
+      content.style.transition = 'transform .25s cubic-bezier(0.16, 1, 0.3, 1)';
+
+      var jobId = container.dataset.jobId;
+      var targetId = container.dataset.targetId;
+
+      if (currentX > THRESHOLD) {
+        content.style.transform = 'translateX(300px)';
+        setTimeout(function() {
+          if (targetId) {
+            var item = state.targets.find(function(t) { return t.id === targetId; });
+            if (item) { item.favored = !item.favored; persist(); render(); showToast(item.favored ? '已设为重点关注' : '已取消重点关注', 'info'); }
+          } else if (jobId) {
+            actions.archiveJob(jobId);
+          }
+        }, 250);
+      } else if (currentX < -THRESHOLD) {
+        content.style.transform = 'translateX(-300px)';
+        setTimeout(function() {
+          if (targetId) {
+            actions.deleteTarget(targetId);
+          } else if (jobId) {
+            actions.deleteJob(jobId);
+          }
+        }, 250);
+      } else {
+        content.style.transform = 'translateX(0)';
+        if (deleteBg) deleteBg.style.opacity = '0';
+        if (favBg) favBg.style.opacity = '0';
+      }
+      currentX = 0;
+    });
+
+    container.addEventListener('pointercancel', function() {
+      if (!isDown || !captured) { isDown = false; return; }
+      isDown = false;
+      content.style.transition = 'transform .25s cubic-bezier(0.16, 1, 0.3, 1)';
+      content.style.transform = 'translateX(0)';
+      if (deleteBg) deleteBg.style.opacity = '0';
+      if (favBg) favBg.style.opacity = '0';
+      currentX = 0;
+    });
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadState();
+render();
+
+/* 强制重绘修复 border-radius 首次渲染抗锯齿 */
+requestAnimationFrame(function() {
+  requestAnimationFrame(function() {
+    var shell = document.querySelector('.phone-shell');
+    if (shell) {
+      shell.style.transform = 'translateZ(0.001px)';
+      shell.offsetHeight;
+      shell.style.transform = '';
+    }
+  });
+});
+
+})();
+</script>
+</body>
+</html>
